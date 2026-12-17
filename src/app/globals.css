@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-charcoal: #111111;
+  --color-charcoal: #000000;
   --color-warm-black: #191919;
   --color-cream: #F8F5EF;
-  --color-gold: #C5A46D;
+  --color-gold: #de9401;
   --color-soft-grey: #A5A5A5;
   --color-white: #FFFFFF;
 
@@ -15,12 +15,12 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #111111;
-    color: #F8F5EF;
+    background-color: #000000;
+    color: #de9401;
   }
 
   body {
-    background-color: #111111;
+    background-color: #000000;
     color: #F8F5EF;
     font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
@@ -35,14 +35,24 @@
 }
 
 .glass-panel {
-  background-color: rgba(17, 17, 17, 0.72);
+  background-color: rgba(0, 0, 0, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(197, 164, 109, 0.24);
 }
 
+.hero-glass-panel {
+  background-color: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.hero-copy {
+  font-family: cursive;
+}
+
 .glass-surface {
-  background-color: rgba(25, 25, 25, 0.78);
+  background-color: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(197, 164, 109, 0.18);

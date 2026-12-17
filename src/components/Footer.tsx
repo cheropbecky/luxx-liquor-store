@@ -10,7 +10,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="relative mt-auto border-t border-gold/30 overflow-hidden">
+    <footer className="relative mt-auto border-t border-gold/10 overflow-hidden">
       {/* Preserved signature footer backdrop image */}
       <div
         aria-hidden="true"
@@ -20,7 +20,7 @@ export function Footer() {
       {/* Dark glassy scrim for WCAG AA contrast */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-charcoal/85 backdrop-blur-md"
+        className="absolute inset-0 bg-charcoal/55 backdrop-blur-10"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-6 py-16">

@@ -18,7 +18,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col">
       {/* 1. Hero Section with Preserved Ambient Video & Glassy Overlay */}
-      <section className="relative flex min-h-[88vh] items-center justify-center overflow-hidden px-6 py-24">
+      <section className="relative flex min-h-[68vh] items-center justify-center overflow-hidden px-6 py-24">
         <video
           className="absolute inset-0 h-full w-full object-cover motion-reduce:hidden"
           autoPlay
@@ -32,20 +32,18 @@ export default async function HomePage() {
 
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-charcoal/80 via-charcoal/55 to-charcoal"
+          className="absolute inset-0 bg-gradient-to-b from-charcoal/65 via-charcoal/10 to-charcoal/65"
         />
 
-        <div className="glass-panel relative z-10 mx-auto max-w-3xl rounded-2xl px-8 py-12 text-center sm:px-14 sm:py-16">
-          <p className="text-xs font-medium tracking-[0.22em] uppercase text-soft-grey">
-            Zero-Proof Reserve · Nairobi
-          </p>
+        <div className="glass-panel hero-glass-panel relative z-10 mx-auto max-w-3xl rounded-2xl px-8 py-12 text-center sm:px-14 sm:py-16">
           <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-cream sm:text-6xl text-balance">
             Welcome to Luxx
           </h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-cream/90 sm:text-lg">
+          <p className="hero-copy mx-auto mt-5 max-w-xl text-xl italic leading-relaxed text-cream/90 sm:text-2xl md:text-3xl">
             Where flavor meets finesse. Take a sip, take a moment, take it all in —
             botanical elixirs, sparkling tonics, and highland infusions crafted at 0.0% ABV.
           </p>
+
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/shop"
@@ -64,14 +62,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Slim Complimentary Delivery & Zero-Proof Highlight */}
-      <div className="border-y border-gold/20 bg-warm-black/80 px-6 py-3 text-center text-xs tracking-wide text-cream/90">
-        <span>0.0% ABV Botanical Craft</span>
-        <span className="mx-3 text-gold" aria-hidden="true">·</span>
-        <span>Complimentary Nairobi delivery on orders KES 3,500+</span>
-        <span className="mx-3 text-gold" aria-hidden="true">·</span>
-        <span>Pay on delivery</span>
-      </div>
+    
 
       {/* 2. Featured Products (Original Dark Glassy Product Card Aesthetic) */}
       <section id="featured" className="mx-auto w-full max-w-7xl px-6 py-20">
