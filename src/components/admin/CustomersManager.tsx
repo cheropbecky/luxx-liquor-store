@@ -110,7 +110,9 @@ export function CustomersManager({ initialCustomers }: CustomersManagerProps) {
                   <tr key={cust.id} className="hover:bg-warm-black/40">
                     <td className="px-4 py-3">
                       <p className="font-medium text-cream">{cust.fullName}</p>
-                      <p className="text-xs text-soft-grey">{cust.email}</p>
+                      {!cust.email.endsWith("@guest.luxx.local") && (
+                        <p className="text-xs text-soft-grey">{cust.email}</p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-cream/90 tabular-nums">
                       {cust.phone}
@@ -162,7 +164,12 @@ export function CustomersManager({ initialCustomers }: CustomersManagerProps) {
                   {selected.fullName}
                 </h2>
                 <p className="mt-0.5 text-xs text-soft-grey">
-                  {selected.email} · {selected.phone}
+                  {[
+                    selected.email.endsWith("@guest.luxx.local") ? "" : selected.email,
+                    selected.phone,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </p>
               </div>
               <button
@@ -208,7 +215,7 @@ export function CustomersManager({ initialCustomers }: CustomersManagerProps) {
                           {ord.orderNumber}
                         </p>
                         <p className="text-soft-grey">
-                          {ord.deliveryArea} ·{" "}
+                          {ord.deliveryArea ? `${ord.deliveryArea} · ` : ""}
                           {new Date(ord.createdAt).toLocaleDateString("en-KE", {
                             month: "short",
                             day: "numeric",

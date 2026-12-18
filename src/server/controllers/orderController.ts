@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   cartValidateRequestSchema,
   createOrderRequestSchema,
+  orderTrackRequestSchema,
 } from "@/lib/validators/checkout";
 import {
   placeOrder,
+  trackOrder,
   validateCartAgainstServer,
 } from "@/server/services/orderService";
 import { enforceRateLimit, getClientIp } from "@/server/middleware/rateLimit";
@@ -41,6 +43,25 @@ export async function createOrderController(request: NextRequest): Promise<NextR
       },
       { status: confirmation.idempotentReplay ? 200 : 201 },
     );
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function trackOrderController(request: NextRequest): Promise<NextResponse> {
+  try {
+    const ip = getClientIp(request);
+    await enforceRateLimit({
+      key: `track:${ip}`,
+      maxRequests: 20,
+      windowSeconds: 300,
+    });
+
+    const body: unknown = await request.json();
+    const parsed = orderTrackRequestSchema.parse(body);
+    const result = await trackOrder(parsed);
+
+    return NextResponse.json({ success: true, data: result });
   } catch (error) {
     return handleApiError(error);
   }

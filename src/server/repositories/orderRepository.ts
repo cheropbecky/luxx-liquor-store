@@ -238,3 +238,45 @@ export async function insertOrderItem(
   }
   return item;
 }
+
+export interface TrackedOrderRecordRow extends OrderRecordRow {
+  customer_phone: string;
+  updated_at: Date;
+}
+
+export async function findOrderForTracking(
+  orderNumber: string,
+): Promise<{ order: TrackedOrderRecordRow; items: OrderItemRecordRow[] } | null> {
+  const orderRes = await dbQuery<TrackedOrderRecordRow>(
+    `
+    SELECT
+      o.id, o.order_number, o.customer_id, o.status, o.payment_method, o.payment_status,
+      o.subtotal_cents, o.delivery_fee_cents, o.total_cents,
+      o.delivery_street, o.delivery_area, o.delivery_city, o.delivery_landmark,
+      o.notes, o.created_at, o.updated_at,
+      c.phone AS customer_phone
+    FROM orders o
+    INNER JOIN customers c ON c.id = o.customer_id
+    WHERE UPPER(o.order_number) = UPPER($1)
+    LIMIT 1;
+    `,
+    [orderNumber],
+  );
+
+  const order = orderRes.rows[0];
+  if (!order) return null;
+
+  const itemsRes = await dbQuery<OrderItemRecordRow>(
+    `
+    SELECT
+      id, order_id, product_id, product_name,
+      unit_price_cents, quantity, line_total_cents
+    FROM order_items
+    WHERE order_id = $1
+    ORDER BY id ASC;
+    `,
+    [order.id],
+  );
+
+  return { order, items: itemsRes.rows };
+}

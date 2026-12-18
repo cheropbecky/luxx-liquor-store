@@ -2,11 +2,14 @@
 
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, AlertCircle, ShieldCheck, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from "lucide-react";
 import type { CartItem } from "@/lib/validators/catalogue";
 import {
   calculateDeliveryFeeCents,
   checkoutFormSchema,
+  DELIVERY_ZONES,
+  FREE_DELIVERY_THRESHOLD_CENTS,
+  getDeliveryZone,
   type CheckoutFormValues,
 } from "@/lib/validators/checkout";
 import { clearCart, readCart, writeCart } from "@/lib/cart";
@@ -71,11 +74,11 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState<CheckoutFormValues>({
     fullName: "",
-    email: "",
     phone: "",
+    deliveryZone: "central",
     deliveryStreet: "",
     deliveryArea: "",
-    deliveryCity: "Nairobi",
+    deliveryCity: "",
     deliveryLandmark: "",
     notes: "",
     paymentMethod: "pay_on_delivery",
@@ -315,24 +318,29 @@ export default function CheckoutPage() {
           <div className="mt-8 rounded-xl border border-gold/20 bg-warm-black/60 p-4 text-xs text-soft-grey">
             <p className="font-semibold text-cream">Delivery Address</p>
             <p className="mt-1">
-              {confirmation.deliveryStreet}, {confirmation.deliveryArea},{" "}
-              {confirmation.deliveryCity}
+              {[
+                confirmation.deliveryStreet,
+                confirmation.deliveryArea,
+                confirmation.deliveryCity,
+              ]
+                .filter(Boolean)
+                .join(", ")}
               {confirmation.deliveryLandmark ? ` (Near ${confirmation.deliveryLandmark})` : ""}
             </p>
           </div>
 
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
-              href="/shop"
+              href={`/track?order=${encodeURIComponent(confirmation.orderNumber)}`}
               className="rounded-full bg-gold px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-charcoal transition-colors hover:bg-cream"
             >
-              Continue Browsing
+              Track Order
             </Link>
             <Link
-              href="/"
+              href="/shop"
               className="rounded-full border border-gold/35 px-7 py-3.5 text-xs font-medium uppercase tracking-wider text-cream transition-colors hover:border-gold"
             >
-              Return Home
+              Continue Browsing
             </Link>
           </div>
         </div>
@@ -344,7 +352,8 @@ export default function CheckoutPage() {
     (sum, item) => sum + item.priceCents * item.quantity,
     0,
   );
-  const deliveryFeeCents = calculateDeliveryFeeCents(subtotalCents);
+  const selectedZone = getDeliveryZone(form.deliveryZone);
+  const deliveryFeeCents = calculateDeliveryFeeCents(subtotalCents, form.deliveryZone);
   const totalCents = subtotalCents + deliveryFeeCents;
 
   return (
@@ -420,7 +429,7 @@ export default function CheckoutPage() {
 
             <div className="glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
               <h2 className="font-display text-2xl font-semibold text-cream">
-                Recipient Details
+                Delivery Details
               </h2>
 
               <div>
@@ -444,62 +453,81 @@ export default function CheckoutPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="email" className="block text-xs font-medium text-cream">
-                    Email Address
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => updateField("email", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.email)}
-                    className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none"
-                    placeholder="amina@example.com"
-                  />
-                  {fieldErrors.email && (
-                    <p className="mt-1 text-xs text-amber-300">{fieldErrors.email}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="phone" className="block text-xs font-medium text-cream">
-                    Phone Number
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    autoComplete="tel"
-                    required
-                    value={form.phone}
-                    onChange={(e) => updateField("phone", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.phone)}
-                    className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none tabular-nums"
-                    placeholder="0712345678"
-                  />
-                  {fieldErrors.phone && (
-                    <p className="mt-1 text-xs text-amber-300">{fieldErrors.phone}</p>
-                  )}
-                </div>
+              <div>
+                <label htmlFor="phone" className="block text-xs font-medium text-cream">
+                  Phone Number
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  required
+                  value={form.phone}
+                  onChange={(e) => updateField("phone", e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none tabular-nums"
+                  placeholder="0712345678"
+                />
+                {fieldErrors.phone && (
+                  <p className="mt-1 text-xs text-amber-300">{fieldErrors.phone}</p>
+                )}
               </div>
-            </div>
 
-            <div className="glass-panel rounded-2xl p-6 sm:p-8 space-y-5">
-              <h2 className="font-display text-2xl font-semibold text-cream">
-                Delivery Address
-              </h2>
+              <fieldset className="space-y-2.5">
+                <legend className="block text-xs font-medium text-cream">
+                  Delivery Zone
+                </legend>
+                <div className="grid grid-cols-1 gap-2.5">
+                  {DELIVERY_ZONES.map((zone) => {
+                    const isSelected = form.deliveryZone === zone.id;
+                    const zoneIsFree =
+                      zone.freeEligible &&
+                      subtotalCents >= FREE_DELIVERY_THRESHOLD_CENTS;
+                    return (
+                      <label
+                        key={zone.id}
+                        className={`flex cursor-pointer items-start justify-between gap-4 rounded-sm border px-4 py-3 transition-colors ${
+                          isSelected
+                            ? "border-gold bg-gold/10"
+                            : "border-gold/25 bg-charcoal/70 hover:border-gold/50"
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <input
+                            type="radio"
+                            name="deliveryZone"
+                            value={zone.id}
+                            checked={isSelected}
+                            onChange={() => updateField("deliveryZone", zone.id)}
+                            className="mt-1 accent-[#de9401]"
+                          />
+                          <div>
+                            <p className="text-sm font-medium text-cream">
+                              {zone.label}
+                            </p>
+                            <p className="mt-0.5 text-xs text-soft-grey">
+                              {zone.areas} · {zone.eta}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 text-xs font-semibold text-cream tabular-nums">
+                          {zoneIsFree
+                            ? "Free"
+                            : formatPrice(zone.feeCents, "KES")}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
 
               <div>
                 <label
                   htmlFor="deliveryStreet"
                   className="block text-xs font-medium text-cream"
                 >
-                  Street, Building &amp; Apartment
+                  Delivery Address
                 </label>
                 <input
                   id="deliveryStreet"
@@ -511,7 +539,7 @@ export default function CheckoutPage() {
                   onChange={(e) => updateField("deliveryStreet", e.target.value)}
                   aria-invalid={Boolean(fieldErrors.deliveryStreet)}
                   className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none"
-                  placeholder="Riverside Drive, Acacia Residences Apt 4B"
+                  placeholder="Westlands, Riverside Drive, Acacia Apt 4B"
                 />
                 {fieldErrors.deliveryStreet && (
                   <p className="mt-1 text-xs text-amber-300">
@@ -520,104 +548,9 @@ export default function CheckoutPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="deliveryArea"
-                    className="block text-xs font-medium text-cream"
-                  >
-                    Neighborhood / Area
-                  </label>
-                  <input
-                    id="deliveryArea"
-                    name="deliveryArea"
-                    type="text"
-                    required
-                    value={form.deliveryArea}
-                    onChange={(e) => updateField("deliveryArea", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.deliveryArea)}
-                    className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none"
-                    placeholder="Westlands, Kilimani, Karen..."
-                  />
-                  {fieldErrors.deliveryArea && (
-                    <p className="mt-1 text-xs text-amber-300">
-                      {fieldErrors.deliveryArea}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="deliveryCity"
-                    className="block text-xs font-medium text-cream"
-                  >
-                    City
-                  </label>
-                  <input
-                    id="deliveryCity"
-                    name="deliveryCity"
-                    type="text"
-                    required
-                    value={form.deliveryCity}
-                    onChange={(e) => updateField("deliveryCity", e.target.value)}
-                    aria-invalid={Boolean(fieldErrors.deliveryCity)}
-                    className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream focus:border-gold focus:outline-none"
-                  />
-                  {fieldErrors.deliveryCity && (
-                    <p className="mt-1 text-xs text-amber-300">
-                      {fieldErrors.deliveryCity}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="deliveryLandmark"
-                  className="block text-xs font-medium text-cream"
-                >
-                  Nearest Landmark (Optional)
-                </label>
-                <input
-                  id="deliveryLandmark"
-                  name="deliveryLandmark"
-                  type="text"
-                  value={form.deliveryLandmark}
-                  onChange={(e) => updateField("deliveryLandmark", e.target.value)}
-                  className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none"
-                  placeholder="Opposite Sarit Centre main gate"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="notes" className="block text-xs font-medium text-cream">
-                  Delivery Instructions / Gift Note (Optional)
-                </label>
-                <textarea
-                  id="notes"
-                  name="notes"
-                  rows={3}
-                  value={form.notes}
-                  onChange={(e) => updateField("notes", e.target.value)}
-                  className="mt-1.5 w-full rounded-sm border border-gold/30 bg-charcoal/80 px-4 py-3 text-sm text-cream placeholder:text-soft-grey/60 focus:border-gold focus:outline-none"
-                  placeholder="Call on arrival at the gate..."
-                />
-              </div>
-            </div>
-
-            <div className="glass-surface rounded-2xl p-6">
-              <div className="flex items-start gap-3">
-                <Truck className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-                <div>
-                  <h2 className="text-sm font-semibold text-cream">
-                    Payment on Delivery
-                  </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-soft-grey">
-                    No card details are collected online. Settle directly with our courier
-                    via cash or mobile transfer when your chilled bottles arrive.
-                  </p>
-                </div>
-              </div>
+              <p className="pt-1 text-xs text-soft-grey">
+                Pay on delivery via cash or M-Pesa when your order arrives.
+              </p>
             </div>
 
             <button
@@ -625,7 +558,11 @@ export default function CheckoutPage() {
               disabled={submitting || validating}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-gold px-7 py-4 text-xs font-semibold uppercase tracking-wider text-charcoal transition-colors hover:bg-cream disabled:opacity-60"
             >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              )}
               <span>
                 {submitting
                   ? "Confirming Order..."
@@ -668,7 +605,7 @@ export default function CheckoutPage() {
                 <dd className="tabular-nums">{formatPrice(subtotalCents, "KES")}</dd>
               </div>
               <div className="flex justify-between text-soft-grey">
-                <dt>Nairobi Delivery</dt>
+                <dt>Delivery ({selectedZone.label})</dt>
                 <dd className="tabular-nums">
                   {deliveryFeeCents === 0
                     ? "Complimentary"

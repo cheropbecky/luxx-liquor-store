@@ -1,6 +1,5 @@
 import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg";
-import { attachDatabasePool } from "@vercel/functions";
-import { requireDatabaseUrl } from "@/server/env";
+import { getServerEnv } from "@/server/env";
 import { DatabaseError } from "@/server/errors/AppError";
 
 if (typeof window !== "undefined") {
@@ -35,29 +34,72 @@ function isTransientConnectionError(error: unknown): boolean {
   );
 }
 
+function createMockPool(): Pool {
+  console.warn("[AI Studio] DB not connected — mock active");
+  const emptyResult = {
+    rows: [],
+    rowCount: 0,
+    command: "",
+    oid: 0,
+    fields: [],
+  };
+  const mockClient = {
+    query: async () => emptyResult,
+    release: () => {},
+  };
+  return {
+    query: async () => emptyResult,
+    connect: async () => mockClient,
+    on: () => mockClient,
+    end: async () => {},
+  } as unknown as Pool;
+}
+
+function normalizeSslMode(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    const sslMode = parsed.searchParams.get("sslmode");
+    const hasCompat = parsed.searchParams.has("uselibpqcompat");
+    if (
+      !hasCompat &&
+      (sslMode === "prefer" || sslMode === "require" || sslMode === "verify-ca")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full");
+      return parsed.toString();
+    }
+    return rawUrl;
+  } catch {
+    return rawUrl;
+  }
+}
+
 function createPool(): Pool {
-  const connectionString = requireDatabaseUrl();
-  const isLocalHost =
-    connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
+  const rawConnectionString = getServerEnv().DATABASE_URL;
+  if (!rawConnectionString) {
+    return createMockPool();
+  }
 
-  const pool = new Pool({
-    connectionString,
-    // Keep pool max small for Vercel serverless instances against Neon's pooler
-    max: 5,
-    // Allow up to 10s for Neon scale-to-zero cold wake-up
-    connectionTimeoutMillis: 10_000,
-    idleTimeoutMillis: 30_000,
-    ssl: isLocalHost ? false : { rejectUnauthorized: true },
-  });
+  try {
+    const connectionString = normalizeSslMode(rawConnectionString);
+    const isLocalHost =
+      connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
 
-  pool.on("error", (err) => {
-    console.error("[Neon Pool] Unexpected idle client error:", err.message);
-  });
+    const pool = new Pool({
+      connectionString,
+      max: 5,
+      connectionTimeoutMillis: 10_000,
+      idleTimeoutMillis: 30_000,
+      ssl: isLocalHost ? false : { rejectUnauthorized: true },
+    });
 
-  // Ensures Vercel Fluid Compute cleanly drains/releases idle pool connections on suspend
-  attachDatabasePool(pool);
+    pool.on("error", (err) => {
+      console.error("[PG Pool] Unexpected idle client error:", err.message);
+    });
 
-  return pool;
+    return pool;
+  } catch {
+    return createMockPool();
+  }
 }
 
 export function getPool(): Pool {

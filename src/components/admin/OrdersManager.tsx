@@ -140,7 +140,7 @@ export function OrdersManager({ initialOrders }: OrdersManagerProps) {
                     </td>
 
                     <td className="px-4 py-3 text-xs text-cream/90">
-                      {order.deliveryArea}, {order.deliveryCity}
+                      {[order.deliveryArea, order.deliveryCity].filter(Boolean).join(", ")}
                     </td>
 
                     <td className="px-4 py-3">

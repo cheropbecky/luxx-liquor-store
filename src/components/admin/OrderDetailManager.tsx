@@ -235,10 +235,12 @@ export function OrderDetailManager({ initialOrder }: OrderDetailManagerProps) {
               <dt className="text-soft-grey">Name</dt>
               <dd className="font-medium text-cream">{order.customerName}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-soft-grey">Email</dt>
-              <dd className="text-cream">{order.customerEmail}</dd>
-            </div>
+            {!order.customerEmail.endsWith("@guest.luxx.local") && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-soft-grey">Email</dt>
+                <dd className="text-cream">{order.customerEmail}</dd>
+              </div>
+            )}
             <div className="flex justify-between gap-4">
               <dt className="text-soft-grey">Phone</dt>
               <dd className="tabular-nums text-cream">{order.customerPhone}</dd>
@@ -252,15 +254,17 @@ export function OrderDetailManager({ initialOrder }: OrderDetailManagerProps) {
           </h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-soft-grey">Street / Building</dt>
+              <dt className="text-soft-grey">Address</dt>
               <dd className="text-right font-medium text-cream">{order.deliveryStreet}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-soft-grey">Area &amp; City</dt>
-              <dd className="text-right text-cream">
-                {order.deliveryArea}, {order.deliveryCity}
-              </dd>
-            </div>
+            {(order.deliveryArea || order.deliveryCity) && (
+              <div className="flex justify-between gap-4">
+                <dt className="text-soft-grey">Area &amp; City</dt>
+                <dd className="text-right text-cream">
+                  {[order.deliveryArea, order.deliveryCity].filter(Boolean).join(", ")}
+                </dd>
+              </div>
+            )}
             {order.deliveryLandmark && (
               <div className="flex justify-between gap-4">
                 <dt className="text-soft-grey">Landmark</dt>

@@ -108,6 +108,11 @@ export function Footer() {
                   Checkout
                 </Link>
               </li>
+              <li>
+                <Link href="/track" className="text-cream/90 hover:text-gold transition-colors">
+                  Track Order
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -129,7 +134,18 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gold/20 pt-8 text-xs text-soft-grey sm:flex-row">
           <p>&copy; {new Date().getFullYear()} Luxx Botanicals. Crafted in Kenya.</p>
-          <p>100% Zero-Proof · 0.0% ABV</p>
+          <div className="flex items-center gap-4">
+            <p>100% Zero-Proof · 0.0% ABV</p>
+            <span aria-hidden="true" className="text-gold/30">
+              ·
+            </span>
+            <Link
+              href="/admin"
+              className="text-soft-grey hover:text-gold transition-colors"
+            >
+              Admin
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

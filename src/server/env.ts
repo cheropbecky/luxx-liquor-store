@@ -1,3 +1,4 @@
+import dotenv from "dotenv";
 import { z } from "zod";
 
 if (typeof window !== "undefined") {
@@ -24,6 +25,7 @@ let cachedEnv: ServerEnv | null = null;
 
 export function getServerEnv(): ServerEnv {
   if (cachedEnv) return cachedEnv;
+  dotenv.config({ path: ".env.local", override: true });
   const parsed = serverEnvSchema.safeParse(process.env);
   if (!parsed.success) {
     throw new Error(`Invalid server environment configuration: ${parsed.error.message}`);

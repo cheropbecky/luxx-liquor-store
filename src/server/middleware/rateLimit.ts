@@ -23,8 +23,8 @@ export async function enforceRateLimit(options: {
 
   const { key, maxRequests, windowSeconds } = options;
 
-  // Prune expired events for this key and count active window entries
-  const { rows } = await dbQuery<{ recent_count: string }>(
+  // Single round-trip: prune expired events, count active window entries, and insert only if under the limit
+  const { rows } = await dbQuery<{ recent_count: number; allowed: boolean }>(
     `
     WITH deleted AS (
       DELETE FROM rate_limit_events
@@ -32,20 +32,26 @@ export async function enforceRateLimit(options: {
         AND created_at < NOW() - ($2 * INTERVAL '1 second')
     ),
     counted AS (
-      SELECT COUNT(*)::text AS recent_count
+      SELECT COUNT(*)::int AS recent_count
       FROM rate_limit_events
       WHERE rate_key = $1
         AND created_at >= NOW() - ($2 * INTERVAL '1 second')
+    ),
+    inserted AS (
+      INSERT INTO rate_limit_events (rate_key)
+      SELECT $1
+      FROM counted
+      WHERE recent_count < $3
+      RETURNING id
     )
-    SELECT recent_count FROM counted;
+    SELECT
+      (SELECT recent_count FROM counted) AS recent_count,
+      EXISTS (SELECT 1 FROM inserted) AS allowed;
     `,
-    [key, windowSeconds],
+    [key, windowSeconds, maxRequests],
   );
 
-  const count = Number(rows[0]?.recent_count ?? 0);
-  if (count >= maxRequests) {
+  if (!rows[0]?.allowed) {
     throw new RateLimitError("Too many requests. Please wait a moment and try again.");
   }
-
-  await dbQuery(`INSERT INTO rate_limit_events (rate_key) VALUES ($1);`, [key]);
 }

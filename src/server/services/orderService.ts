@@ -2,12 +2,16 @@ import { revalidateTag } from "next/cache";
 import { withTransaction } from "@/server/db/pool";
 import {
   calculateDeliveryFeeCents,
+  getDeliveryZone,
+  normalizeKenyanPhoneDigits,
   type CartValidateInput,
   type CreateOrderInput,
+  type OrderTrackInput,
 } from "@/lib/validators/checkout";
 import {
   decrementProductStockAtomic,
   findOrderByIdempotencyKey,
+  findOrderForTracking,
   findProductsByIds,
   insertOrder,
   insertOrderItem,
@@ -16,7 +20,7 @@ import {
   type OrderRecordRow,
 } from "@/server/repositories/orderRepository";
 import { FALLBACK_PRODUCTS } from "@/server/repositories/fallbackCatalogue";
-import { ConflictError, ValidationError } from "@/server/errors/AppError";
+import { ConflictError, NotFoundError, ValidationError } from "@/server/errors/AppError";
 import type { CartItem } from "@/lib/validators/catalogue";
 
 export interface CartChangeNotice {
@@ -185,7 +189,10 @@ export async function validateCartAgainstServer(
     (sum, item) => sum + item.priceCents * item.quantity,
     0,
   );
-  const deliveryFeeCents = calculateDeliveryFeeCents(subtotalCents);
+  const deliveryFeeCents = calculateDeliveryFeeCents(
+    subtotalCents,
+    input.deliveryZone,
+  );
   const totalCents = subtotalCents + deliveryFeeCents;
 
   return {
@@ -277,14 +284,21 @@ export async function placeOrder(input: CreateOrderInput): Promise<OrderConfirma
       }
 
       // 4. Authoritative server totals (never trusting client prices or totals)
+      const zone = getDeliveryZone(input.deliveryZone);
       const subtotalCents = preparedItems.reduce((sum, i) => sum + i.lineTotalCents, 0);
-      const deliveryFeeCents = calculateDeliveryFeeCents(subtotalCents);
+      const deliveryFeeCents = calculateDeliveryFeeCents(subtotalCents, zone.id);
       const totalCents = subtotalCents + deliveryFeeCents;
 
-      // 5. Upsert guest customer by email
+      // 5. Upsert guest customer (using email when provided, otherwise normalized phone key)
+      const normalizedPhoneDigits = normalizeKenyanPhoneDigits(input.phone);
+      const customerEmail =
+        input.email && input.email.length > 0
+          ? input.email
+          : `${normalizedPhoneDigits}@guest.luxx.local`;
+
       const customerId = await upsertCustomerByEmail(client, {
         fullName: input.fullName,
-        email: input.email,
+        email: customerEmail,
         phone: input.phone,
       });
 
@@ -295,10 +309,10 @@ export async function placeOrder(input: CreateOrderInput): Promise<OrderConfirma
         deliveryFeeCents,
         totalCents,
         deliveryStreet: input.deliveryStreet,
-        deliveryArea: input.deliveryArea,
-        deliveryCity: input.deliveryCity,
-        deliveryLandmark: input.deliveryLandmark,
-        notes: input.notes,
+        deliveryArea: input.deliveryArea || zone.label,
+        deliveryCity: zone.city,
+        deliveryLandmark: input.deliveryLandmark ?? "",
+        notes: input.notes ?? "",
         idempotencyKey: input.idempotencyKey,
       });
 
@@ -330,4 +344,75 @@ export async function placeOrder(input: CreateOrderInput): Promise<OrderConfirma
     }
     throw error;
   }
+}
+
+export interface OrderTrackingDTO {
+  orderNumber: string;
+  status: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  subtotalCents: number;
+  deliveryFeeCents: number;
+  totalCents: number;
+  deliveryArea: string;
+  deliveryCity: string;
+  createdAt: string;
+  updatedAt: string;
+  items: Array<{
+    productId: number;
+    productName: string;
+    unitPriceCents: number;
+    quantity: number;
+    lineTotalCents: number;
+  }>;
+}
+
+export async function trackOrder(input: OrderTrackInput): Promise<OrderTrackingDTO> {
+  if (!process.env.DATABASE_URL) {
+    throw new NotFoundError(
+      "No order found matching that order number and phone number.",
+    );
+  }
+
+  const record = await findOrderForTracking(input.orderNumber);
+  if (!record) {
+    throw new NotFoundError(
+      "No order found matching that order number and phone number.",
+    );
+  }
+
+  const expectedPhone = normalizeKenyanPhoneDigits(record.order.customer_phone);
+  const suppliedPhone = normalizeKenyanPhoneDigits(input.phone);
+  if (!expectedPhone || expectedPhone !== suppliedPhone) {
+    throw new NotFoundError(
+      "No order found matching that order number and phone number.",
+    );
+  }
+
+  return {
+    orderNumber: record.order.order_number,
+    status: record.order.status,
+    paymentMethod: record.order.payment_method,
+    paymentStatus: record.order.payment_status,
+    subtotalCents: record.order.subtotal_cents,
+    deliveryFeeCents: record.order.delivery_fee_cents,
+    totalCents: record.order.total_cents,
+    deliveryArea: record.order.delivery_area,
+    deliveryCity: record.order.delivery_city,
+    createdAt:
+      record.order.created_at instanceof Date
+        ? record.order.created_at.toISOString()
+        : String(record.order.created_at),
+    updatedAt:
+      record.order.updated_at instanceof Date
+        ? record.order.updated_at.toISOString()
+        : String(record.order.updated_at),
+    items: record.items.map((item) => ({
+      productId: item.product_id,
+      productName: item.product_name,
+      unitPriceCents: item.unit_price_cents,
+      quantity: item.quantity,
+      lineTotalCents: item.line_total_cents,
+    })),
+  };
 }

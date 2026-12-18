@@ -305,9 +305,9 @@ export default function CartPage() {
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-soft-grey">Nairobi Delivery</dt>
+                <dt className="text-soft-grey">Delivery (from)</dt>
                 <dd className="font-medium text-cream tabular-nums">
-                  {deliveryFeeCents === 0 ? "Complimentary" : formatPrice(deliveryFeeCents, "KES")}
+                  {deliveryFeeCents === 0 ? "Complimentary*" : formatPrice(deliveryFeeCents, "KES")}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-gold/20 pt-3 text-base">
@@ -320,8 +320,8 @@ export default function CartPage() {
 
             <p className="mt-4 text-xs leading-relaxed text-soft-grey tabular-nums">
               {remainingForFreeDelivery > 0
-                ? `Add ${formatPrice(remainingForFreeDelivery, "KES")} more for complimentary Nairobi delivery.`
-                : "Your order qualifies for complimentary Nairobi delivery."}
+                ? `Add ${formatPrice(remainingForFreeDelivery, "KES")} more for complimentary Nairobi delivery. Final fee depends on your delivery zone at checkout.`
+                : "*Complimentary for Central & Greater Nairobi. Outside Nairobi courier is KES 600."}
             </p>
 
             <Link
