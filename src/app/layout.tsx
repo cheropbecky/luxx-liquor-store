@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SplashScreen } from "@/components/SplashScreen";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -50,6 +51,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
+        <SplashScreen />
         <Navbar />
         <main id="main-content" className="flex-1 pt-20">
           {children}

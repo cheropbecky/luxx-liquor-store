@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#050505" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" stroke="#de9401" stroke-opacity="0.45" stroke-width="1.5" />
+  <!-- Refined serif wine goblet mark -->
+  <path
+    d="M21 15H43L41.5 27.5C40.9 32.8 36.8 37 32 37C27.2 37 23.1 32.8 22.5 27.5L21 15Z"
+    stroke="#de9401"
+    stroke-width="2.6"
+    stroke-linejoin="round"
+  />
+  <!-- Liquid wine fill -->
+  <path
+    d="M22.8 26.2C25.5 24.4 28.8 27.4 32 25.8C35.2 24.2 38.4 26.8 41.2 25.6L41 27.6C40.4 32.4 36.6 36 32 36C27.4 36 23.6 32.4 23 27.6L22.8 26.2Z"
+    fill="#de9401"
+    fill-opacity="0.9"
+  />
+  <!-- Stem & foot -->
+  <path d="M32 37V49.5" stroke="#de9401" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M23.5 49.5H40.5" stroke="#de9401" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Subtle sparkle above glass -->
+  <circle cx="32" cy="11" r="1.4" fill="#F8F5EF" fill-opacity="0.85" />
+</svg>
