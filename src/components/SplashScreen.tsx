@@ -104,81 +104,14 @@ export function SplashScreen() {
         className="splash-glow pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(222,148,1,0.16)_0%,rgba(222,148,1,0.04)_42%,transparent_72%)]"
       />
 
-      {/* Minimalist animated wine goblet + rising sparkle */}
+      {/* Large cursive Luxx wordmark with golden shine sweep */}
       <div className="relative flex flex-col items-center">
-        <svg
-          width="88"
-          height="112"
-          viewBox="0 0 88 112"
-          fill="none"
-          aria-hidden="true"
-          className="overflow-visible"
-        >
-          <defs>
-            <clipPath id="luxx-goblet-clip">
-              <path d="M20 24H68L64.8 49.5C63.6 60.4 55 68.5 44 68.5C33 68.5 24.4 60.4 23.2 49.5L20 24Z" />
-            </clipPath>
-            <linearGradient id="luxx-wine-grad" x1="44" y1="36" x2="44" y2="70" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#f2b84b" />
-              <stop offset="55%" stopColor="#de9401" />
-              <stop offset="100%" stopColor="#8a5a00" />
-            </linearGradient>
-          </defs>
-
-          {/* Animated golden pour inside the goblet */}
-          <g clipPath="url(#luxx-goblet-clip)">
-            <g className="splash-wine-fill">
-              <path
-                d="M14 45C24 41 34 49 44 45C54 41 64 49 74 45V72H14V45Z"
-                fill="url(#luxx-wine-grad)"
-              />
-            </g>
-          </g>
-
-          {/* Drawn wine glass bowl outline */}
-          <path
-            d="M20 24H68L64.8 49.5C63.6 60.4 55 68.5 44 68.5C33 68.5 24.4 60.4 23.2 49.5L20 24Z"
-            stroke="#de9401"
-            strokeWidth="1.6"
-            strokeLinejoin="round"
-            className="splash-glass-stroke"
-          />
-
-          {/* Stem & base */}
-          <path
-            d="M44 68.5V96"
-            stroke="#de9401"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            className="splash-glass-stroke"
-          />
-          <path
-            d="M28 96H60"
-            stroke="#de9401"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            className="splash-glass-stroke"
-          />
-
-          {/* Fine sparkle above rim */}
-          <g className="splash-spark">
-            <path
-              d="M44 8L45.4 12.6L50 14L45.4 15.4L44 20L42.6 15.4L38 14L42.6 12.6L44 8Z"
-              fill="#F8F5EF"
-              fillOpacity="0.9"
-            />
-            <circle cx="57" cy="18" r="1.4" fill="#de9401" />
-            <circle cx="31" cy="16" r="1" fill="#F8F5EF" fillOpacity="0.7" />
-          </g>
-        </svg>
-
-        {/* LUXX Display Wordmark with subtle liquid gold shimmer */}
-        <h1 className="splash-wordmark mt-6 pl-[0.42em] font-display text-6xl font-semibold uppercase leading-none sm:text-7xl">
+        <h1 className="splash-wordmark px-4 py-2 text-8xl font-normal leading-none sm:text-9xl md:text-[11rem]">
           Luxx
         </h1>
 
-        {/* Hairline gold curtain progress bar */}
-        <div className="mt-7 h-px w-48 overflow-hidden bg-gold/20 sm:w-56">
+        {/* Subtle golden hairline timing sweep */}
+        <div className="mt-4 h-px w-44 overflow-hidden bg-gold/20 sm:w-64">
           <div className="splash-hairline h-full w-full bg-gold" />
         </div>
       </div>

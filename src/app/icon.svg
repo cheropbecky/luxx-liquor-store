@@ -1,22 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="luxx-gold" x1="18" y1="12" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2c45a" />
+      <stop offset="55%" stop-color="#de9401" />
+      <stop offset="100%" stop-color="#b87600" />
+    </linearGradient>
+  </defs>
   <rect width="64" height="64" rx="14" fill="#050505" />
   <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" stroke="#de9401" stroke-opacity="0.45" stroke-width="1.5" />
-  <!-- Refined serif wine goblet mark -->
+
+  <!-- Botanical leaf curving gracefully behind left side -->
   <path
-    d="M21 15H43L41.5 27.5C40.9 32.8 36.8 37 32 37C27.2 37 23.1 32.8 22.5 27.5L21 15Z"
-    stroke="#de9401"
-    stroke-width="2.6"
+    d="M15 44C15 28 24 18 35 16C34 27 28 38 15 44Z"
+    fill="url(#luxx-gold)"
+    fill-opacity="0.28"
+    stroke="url(#luxx-gold)"
+    stroke-width="2"
     stroke-linejoin="round"
   />
-  <!-- Liquid wine fill -->
+  <!-- Leaf midrib vein -->
   <path
-    d="M22.8 26.2C25.5 24.4 28.8 27.4 32 25.8C35.2 24.2 38.4 26.8 41.2 25.6L41 27.6C40.4 32.4 36.6 36 32 36C27.4 36 23.6 32.4 23 27.6L22.8 26.2Z"
-    fill="#de9401"
-    fill-opacity="0.9"
+    d="M15.5 43.5C21 36 26.5 29 33 18.5"
+    stroke="#F8F5EF"
+    stroke-opacity="0.65"
+    stroke-width="1.4"
+    stroke-linecap="round"
   />
-  <!-- Stem & foot -->
-  <path d="M32 37V49.5" stroke="#de9401" stroke-width="2.6" stroke-linecap="round" />
-  <path d="M23.5 49.5H40.5" stroke="#de9401" stroke-width="2.6" stroke-linecap="round" />
-  <!-- Subtle sparkle above glass -->
-  <circle cx="32" cy="11" r="1.4" fill="#F8F5EF" fill-opacity="0.85" />
+
+  <!-- Radiant golden elixir drop -->
+  <path
+    d="M36 16C36 16 49 30.5 49 39.5C49 46.7 43.2 52 36 52C28.8 52 23 46.7 23 39.5C23 30.5 36 16 36 16Z"
+    fill="url(#luxx-gold)"
+  />
+  <!-- Subtle specular highlight inside drop -->
+  <path
+    d="M30.5 39.5C30.5 35.8 32.5 31.8 35.2 28.2"
+    stroke="#F8F5EF"
+    stroke-opacity="0.72"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
 </svg>
